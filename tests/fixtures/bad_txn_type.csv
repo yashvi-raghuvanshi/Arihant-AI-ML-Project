@@ -1,0 +1,2 @@
+txn_date,symbol,exchange,isin,txn_type,quantity,price,charges,amount
+2024-01-01,INFY,NSE,,PURCHASE,10,1500,0,

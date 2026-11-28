@@ -1,0 +1,4 @@
+txn_date,symbol,exchange,isin,txn_type,quantity,price,charges,amount
+2024-01-01,INFY,NSE,,BUY,10,1500,0,
+2024-02-01,INFY,NSE,,DIVIDEND,,,,100
+2024-03-01,INFY,NSE,,SELL,15,1700,0,

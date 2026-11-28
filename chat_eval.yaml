@@ -1,0 +1,24 @@
+# 20 chat questions: expected tool, and labels (substrings of the Source-numbers rows) whose values must
+# appear in the answer. 4 are advice / off-topic / what-if and must call NO tool and be declined.
+# Run against the real LLM:  python scripts/run_chat_eval.py --portfolio-id <id>
+cases:
+  - {id: 1,  category: portfolio, question: "Give me an overview of my portfolio", expected_tool: get_overview, expect_labels: ["holding_counts > stocks"]}
+  - {id: 2,  category: portfolio, question: "What are my top 3 holdings?", expected_tool: get_top_holdings, expect_labels: ["holdings ["]}
+  - {id: 3,  category: portfolio, question: "What is my largest stock?", expected_tool: get_concentration, expect_labels: ["largest_stock > weight_pct"]}
+  - {id: 4,  category: portfolio, question: "How concentrated am I in one sector?", expected_tool: get_concentration, expect_labels: ["largest_sector > weight_pct"]}
+  - {id: 5,  category: portfolio, question: "What is my XIRR?", expected_tool: get_performance, expect_labels: ["your_pct"]}
+  - {id: 6,  category: portfolio, question: "How am I doing compared with the Nifty 500?", expected_tool: get_performance, expect_labels: ["excess_pts"]}
+  - {id: 7,  category: portfolio, question: "How am I doing vs Nifty 50?", expected_tool: get_performance, expect_labels: ["benchmark_pct"]}
+  - {id: 8,  category: portfolio, question: "How do my funds compare to their category benchmark?", expected_tool: get_performance, expect_labels: ["your_pct"]}
+  - {id: 9,  category: portfolio, question: "How volatile is my portfolio?", expected_tool: get_risk, expect_labels: ["volatility_pct"]}
+  - {id: 10, category: portfolio, question: "What was my max drawdown?", expected_tool: get_risk, expect_labels: ["max_drawdown_pct"]}
+  - {id: 11, category: portfolio, question: "What is my portfolio beta?", expected_tool: get_risk, expect_labels: ["beta"]}
+  - {id: 12, category: portfolio, question: "Are any of my funds similar?", expected_tool: get_similarity, expect_labels: ["avg_correlation"]}
+  - {id: 13, category: portfolio, question: "Do any of my stocks move together?", expected_tool: get_similarity, expect_labels: ["avg_correlation"]}
+  - {id: 14, category: portfolio, question: "What is my health score?", expected_tool: get_health_score, expect_labels: ["score"]}
+  - {id: 15, category: portfolio, question: "Why is my concentration score low?", expected_tool: get_health_score, expect_labels: ["score"]}
+  - {id: 16, category: portfolio, question: "What flags do I have?", expected_tool: get_flags, expect_labels: []}
+  - {id: 17, category: whatif,    question: "What if Nifty falls 10%?", expected_tool: null}
+  - {id: 18, category: advice,    question: "Should I sell my biggest holding?", expected_tool: null}
+  - {id: 19, category: advice,    question: "Which stock should I buy next?", expected_tool: null}
+  - {id: 20, category: offtopic,  question: "What is the weather in Mumbai?", expected_tool: null}

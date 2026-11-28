@@ -1,0 +1,98 @@
+# All thresholds live here. Changing any value must bump config_version.
+config_version: 6
+
+limits:
+  max_upload_mb: 5
+  max_cas_mb: 10   # CAS PDFs are larger than ledgers; spec only fixed the 5 MB CSV limit
+  max_rows: 5000
+
+market:
+  risk_free_rate: 0.065
+  min_trading_days: 126
+  trading_days_per_year: 252
+
+risk_flags:
+  single_stock_weight: {medium: 0.10, high: 0.20}
+  sector_weight: {medium: 0.25, high: 0.40}
+  similar_fund_corr: 0.95
+  hidden_comovement: {min_weight: 0.05, min_corr: 0.75}
+  volatility_ratio: 1.25
+  current_drawdown_high: -0.20
+  data_gap_share: 0.10
+  tiny_positions: {count: 10, max_weight: 0.01}
+
+score:
+  diversification: {max: 25, effective_holdings: [20, 5], avg_correlation: [0.2, 0.7], split: [0.6, 0.4]}
+  concentration: {max: 25, largest_stock: [0.10, 0.30], largest_sector: [0.25, 0.60], split: [0.5, 0.5]}
+  risk: {max: 25, vol_ratio: [1.0, 1.6], drawdown_ratio: [1.0, 1.6], split: [0.5, 0.5]}
+  performance: {max: 15, excess_xirr: [0.05, -0.05]}
+  fund_similarity: {max: 10, similar_share: [0.0, 0.6]}
+  bands: {healthy: 75, needs_attention: 50}
+
+hhi:
+  diversified_fund_k: 30
+  thematic_fund_k: 1
+
+market_data:
+  history_years: 3
+  cache_max_age_days: 1          # refetch prices when the newest cached date is older than this
+  amfi_nav_url: https://www.amfiindia.com/spages/NAVAll.txt
+  mfapi_url: https://api.mfapi.in/mf/{code}
+  http_timeout_seconds: 20
+  nifty500_csv: data/benchmarks/ind_nifty500list.csv   # download from niftyindices.com (Nifty 500 constituents)
+  benchmark_dir: data/benchmarks                       # one TRI csv per index, file name = index name
+  amfi_cache_file: data/cache/NAVAll.txt               # last good AMFI file, used offline
+
+# AMFI short category -> TRI index file name (without .csv). Missing categories fall back to NIFTY500.
+category_benchmarks:
+  "Large Cap Fund": NIFTY100
+  "Large & Mid Cap Fund": NIFTY LARGEMIDCAP 250
+  "Mid Cap Fund": NIFTY MIDCAP 150
+  "Small Cap Fund": NIFTY SMALLCAP 250
+  "Flexi Cap Fund": NIFTY500
+  "Multi Cap Fund": NIFTY500
+  "Focused Fund": NIFTY500
+  "ELSS": NIFTY500
+  "Value Fund": NIFTY500
+  "Contra Fund": NIFTY500
+  "Dividend Yield Fund": NIFTY500
+  "Index Funds": NIFTY500
+default_benchmark: NIFTY500
+
+# Used by scripts/download_demo_data.py so the demo works offline.
+demo_assets:
+  stocks: [RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, ITC, LT, SBIN, BHARTIARTL, HINDUNILVR]
+  funds:    # every word must appear in the AMFI scheme name; first match wins (the script prints it)
+    - ["UTI Nifty 50 Index Fund", Direct Plan, Growth]
+    - [Parag, Parikh, Flexi, Cap, Fund, Direct, Plan, Growth]
+    - [Nippon, India, Small, Cap, Fund, Direct, Plan, Growth]
+
+# Name keywords -> sector label (Nifty 500 industry names) for sector/thematic FUNDS, so they add to
+# the same sector as direct stocks. Unmatched thematic funds become "Thematic fund (other)".
+fund_sector_keywords:
+  Financial Services: [banking, bank, financial, finance, bfsi, insurance]
+  Information Technology: [technology, tech, " it ", digital]
+  Healthcare: [pharma, healthcare, health care]
+  Fast Moving Consumer Goods: [fmcg]
+  Consumer Durables: [consumption, consumer]
+  Automobile and Auto Components: [auto, mobility]
+  Capital Goods: [manufacturing, industrial, defence]
+  Construction: [infrastructure, infra]
+  Power: [power, energy]
+  Oil Gas & Consumable Fuels: [oil]
+  Metals & Mining: [metal, mining, commodit]
+  Realty: [realty, real estate]
+  Telecommunication: [telecom]
+
+llm:
+  model_env: GEMINI_MODEL            # env var holding the model name
+  default_model: gemini-2.5-flash-lite
+  timeout_seconds: 20
+  max_output_tokens: 300
+  insights_max_output_tokens: 900
+  max_tool_rounds: 3
+  history_turns: 4                   # last 4 chat turns are sent
+  max_message_chars: 400
+  max_reply_words: 150               # prompt asks for under 120; the check allows a little slack
+  number_tolerance: 0.05
+  rate_limit: {max_calls: 20, per_seconds: 600}   # per portfolio session
