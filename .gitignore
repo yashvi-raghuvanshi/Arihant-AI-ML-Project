@@ -1,5 +1,19 @@
+# secrets
+.env
+.streamlit/secrets.toml
+
+# data
+*.db
+*.sqlite
+data/benchmarks/
+data/samples/
+
+# python
 venv/
+.venv/
 __pycache__/
 *.pyc
-.env
+.pytest_cache/
+
+# mac
 .DS_Store

@@ -27,6 +27,7 @@ _CSS = f"""
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 html, body, [class*="css"], .stApp, h1, h2, h3, h4, p, li, label, a, button, input, textarea,
 [data-testid="stMarkdownContainer"], [data-testid="stFileUploader"] *:not([data-testid="stIconMaterial"]) {{ font-family: {FONT} !important; }}
+html, body, .stApp {{ color-scheme: light; }}
 .stApp {{
   background:
     radial-gradient(520px 380px at 5% 6%, rgba(172,106,226,.34), transparent 70%),
@@ -44,8 +45,11 @@ header[data-testid="stHeader"] {{ background: transparent; }}
 section[data-testid="stSidebar"], [data-testid="stSidebarNav"], [data-testid="stSidebarCollapsedControl"],
 [data-testid="collapsedControl"] {{ display: none !important; }}
 
-/* plotly toolbar (camera / fullscreen) overlaps chart titles */
+/* plotly: toolbar overlaps titles; axis and legend labels must stay dark on the light page */
 .modebar-container {{ display: none !important; }}
+.js-plotly-plot .xtick text, .js-plotly-plot .ytick text, .js-plotly-plot .legendtext,
+.js-plotly-plot .g-xtitle text, .js-plotly-plot .g-ytitle text {{ fill: {GREY} !important; }}
+.js-plotly-plot .gtitle {{ fill: {BLACK} !important; }}
 
 /* top navigation */
 .st-key-topnav {{ border-bottom: 1px solid {LAVENDER_LINE}; padding-bottom: .55rem; margin-bottom: 1.1rem; }}
@@ -105,11 +109,49 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
   background:#fff; color:{BLACK}; border:1.5px solid {BLACK}; }}
 .stButton > button[kind="primary"]:hover, button[data-testid="stBaseButton-primary"]:hover {{ background:{LAVENDER}; }}
 .stButton > button:disabled, button[data-testid^="stBaseButton"]:disabled {{ opacity:.5; background:#fff; }}
+
+/* text and password inputs: white box, black text */
 .stTextInput input, .stTextArea textarea {{ border-radius:14px !important; }}
-div[data-testid="stFileUploader"] section {{ border-radius:18px; background:{LAVENDER}; border:1.5px dashed {PURPLE}; }}
+div[data-baseweb="input"], div[data-baseweb="base-input"], div[data-baseweb="textarea"] {{
+  background:#fff !important; border:1.5px solid {LAVENDER_LINE} !important; border-radius:14px !important; }}
+div[data-baseweb="input"]:focus-within, div[data-baseweb="base-input"]:focus-within {{ border-color:{PURPLE} !important; }}
+div[data-baseweb="input"] input, div[data-baseweb="base-input"] input, .stTextInput input, .stTextArea textarea {{
+  background:#fff !important; color:{BLACK} !important; -webkit-text-fill-color:{BLACK}; caret-color:{BLACK}; }}
+div[data-baseweb="input"] input::placeholder, .stTextInput input::placeholder {{ color:#8A8A8A !important; -webkit-text-fill-color:#8A8A8A; }}
+div[data-baseweb="input"] button, div[data-baseweb="input"] button * {{ background:transparent !important; color:{BLACK} !important; border:none !important; }}
+div[data-baseweb="input"] svg {{ fill:{BLACK} !important; color:{BLACK} !important; }}
+
+/* file uploader: white drop zone with black text */
+div[data-testid="stFileUploader"] section,
+div[data-testid="stFileUploaderDropzone"] {{ border-radius:18px; background:#fff !important; border:1.5px dashed {PURPLE}; }}
+div[data-testid="stFileUploaderDropzone"],
+div[data-testid="stFileUploaderDropzone"] *,
+div[data-testid="stFileUploaderDropzoneInstructions"],
+div[data-testid="stFileUploaderDropzoneInstructions"] * {{ color:{BLACK} !important; opacity:1 !important; }}
+div[data-testid="stFileUploaderDropzone"] small,
+div[data-testid="stFileUploaderDropzoneInstructions"] small {{ color:{GREY} !important; }}
+div[data-testid="stFileUploaderDropzone"] svg {{ color:{BLACK} !important; fill:{BLACK} !important; }}
+div[data-testid="stFileUploaderDropzone"] button {{ background:#fff; border:1.5px solid {BLACK}; }}
+div[data-testid="stFileUploaderDropzone"] button, div[data-testid="stFileUploaderDropzone"] button * {{ color:{BLACK} !important; }}
+
+/* expanders and chat messages: dark text and arrows on white */
 div[data-testid="stExpander"] {{ border:1px solid {LAVENDER_LINE}; border-radius:16px; background:#fff; }}
 div[data-testid="stExpander"] details {{ border:none !important; }}
+div[data-testid="stExpander"] summary, div[data-testid="stExpander"] summary * {{ color:{BLACK} !important; }}
+div[data-testid="stExpander"] summary svg {{ fill:{BLACK} !important; color:{BLACK} !important; }}
 div[data-testid="stChatMessage"] {{ background:#fff; border:1px solid {LAVENDER_LINE}; border-radius:18px; }}
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"],
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] *,
+div[data-testid="stChatMessage"] [data-testid="stCaptionContainer"],
+div[data-testid="stChatMessage"] [data-testid="stCaptionContainer"] * {{ color:{BLACK} !important; }}
+
+/* tables (Source numbers): light cells, dark text */
+div[data-testid="stDataFrame"] {{
+  --gdg-bg-cell:#FFFFFF; --gdg-bg-cell-medium:{LAVENDER}; --gdg-bg-header:{LAVENDER}; --gdg-bg-header-has-focus:{LAVENDER};
+  --gdg-bg-header-hovered:{LAVENDER}; --gdg-text-dark:{BLACK}; --gdg-text-medium:{GREY}; --gdg-text-light:{GREY};
+  --gdg-text-header:{BLACK}; --gdg-border-color:{LAVENDER_LINE}; --gdg-horizontal-border-color:{LAVENDER_LINE};
+  --gdg-header-font-style:600 13px Inter; --gdg-base-font-style:13px Inter; }}
+div[data-testid="stDataFrame"] > div {{ background:#fff; border-radius:12px; }}
 
 /* chat panel: header on top, scrolling messages in the middle, input pinned at the bottom */
 div[data-testid="stColumn"]:has(.st-key-chat_panel) {{ position: sticky; top: 3.6rem; align-self: flex-start; }}
@@ -138,7 +180,14 @@ div[data-testid="stColumn"]:has(.st-key-chat_panel) {{ position: sticky; top: 3.
 /* pinned input */
 .st-key-chat_input_slot {{ padding-bottom:.2rem; }}
 .st-key-chat_input_slot [data-testid="stChatInput"] {{ border:1px solid {LAVENDER_LINE}; border-radius:14px; background:{LAVENDER}; }}
-.st-key-chat_input_slot [data-testid="stChatInput"] textarea {{ font-size:.9rem; }}
+.st-key-chat_input_slot [data-testid="stChatInput"]:focus-within {{ border-color:{PURPLE}; }}
+.st-key-chat_input_slot [data-testid="stChatInput"] > div, .st-key-chat_input_slot [data-testid="stChatInput"] div[data-baseweb] {{
+  background:transparent !important; border:none !important; }}
+.st-key-chat_input_slot [data-testid="stChatInput"] textarea {{
+  font-size:.9rem; background:transparent !important; color:{BLACK} !important; -webkit-text-fill-color:{BLACK}; caret-color:{BLACK}; }}
+.st-key-chat_input_slot [data-testid="stChatInput"] textarea::placeholder {{ color:#8A8A8A !important; -webkit-text-fill-color:#8A8A8A; }}
+.st-key-chat_input_slot [data-testid="stChatInputSubmitButton"] {{ background:transparent !important; border:none !important; }}
+.st-key-chat_input_slot [data-testid="stChatInputSubmitButton"] svg {{ fill:{PURPLE} !important; color:{PURPLE} !important; }}
 .st-key-chat_input_slot [data-testid="InputInstructions"] {{ display:none !important; }}
 .st-key-chat_panel [data-testid="stElementContainer"]:has(iframe) {{ display:none; }}
 </style>
